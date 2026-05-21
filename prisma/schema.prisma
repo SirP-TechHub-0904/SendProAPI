@@ -1,0 +1,464 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(100)
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  users User[]
+
+  @@map("roles")
+}
+
+model User {
+  id            String    @id @default(uuid()) @db.Uuid
+  fullName      String    @map("full_name") @db.VarChar(150)
+  email         String    @unique @db.VarChar(150)
+  phoneNumber   String    @unique @map("phone_number") @db.VarChar(50)
+  passwordHash  String    @map("password_hash")
+  roleId        String    @map("role_id") @db.Uuid
+  isActive      Boolean   @default(true) @map("is_active")
+  emailVerified Boolean   @default(false) @map("email_verified")
+  phoneVerified Boolean   @default(false) @map("phone_verified")
+  otpCode       String?   @map("otp_code") @db.VarChar(20)
+  otpExpiry     DateTime? @map("otp_expiry")
+  lastLoginAt   DateTime? @map("last_login_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  role                 Role                       @relation(fields: [roleId], references: [id])
+  riderApplicant       RiderApplicant?
+  notifications        Notification[]
+  otpVerifications     OtpVerification[]
+  fileUploads          FileUpload[]
+  auditLogs            AuditLog[]
+  verifiedDocuments    RiderDocument[]            @relation("DocumentVerifier")
+  interviewAssessments InterviewAssessment[]      @relation("Interviewer")
+  scheduledInterviews  InterviewSchedule[]        @relation("InterviewScheduler")
+  statusChanges        ApplicationStatusHistory[] @relation("StatusChangedBy")
+  blacklistRecords     BlacklistRecord[]          @relation("BlacklistedBy")
+
+  @@map("users")
+}
+
+model RiderApplicant {
+  id                    String    @id @default(uuid()) @db.Uuid
+  userId                String    @unique @map("user_id") @db.Uuid
+  surname               String?   @db.VarChar(100)
+  firstName             String?   @map("first_name") @db.VarChar(100)
+  middleName            String?   @map("middle_name") @db.VarChar(100)
+  gender                String?   @db.VarChar(50)
+  dateOfBirth           DateTime? @map("date_of_birth") @db.Date
+  nationality           String?   @db.VarChar(100)
+  stateOfOrigin         String?   @map("state_of_origin") @db.VarChar(100)
+  lga                   String?   @db.VarChar(100)
+  residentialAddress    String?   @map("residential_address")
+  landmark              String?   @db.VarChar(150)
+  alternativePhone      String?   @map("alternative_phone") @db.VarChar(50)
+  maritalStatus         String?   @map("marital_status") @db.VarChar(50)
+  numberOfChildren      Int?      @map("number_of_children")
+  nin                   String?   @db.VarChar(50)
+  bvn                   String?   @db.VarChar(50)
+  passportPhotoUrl      String?   @map("passport_photo_url")
+  bloodGroup            String?   @map("blood_group") @db.VarChar(20)
+  preferredWorkLocation String?   @map("preferred_work_location") @db.VarChar(150)
+  smartphoneType        String?   @map("smartphone_type") @db.VarChar(100)
+  internetFamiliarity   String?   @map("internet_familiarity") @db.VarChar(100)
+  workSchedule          String?   @map("work_schedule") @db.VarChar(100)
+  canWorkNight          Boolean?  @map("can_work_night")
+  canWorkWeekends       Boolean?  @map("can_work_weekends")
+  ownsSmartphone        Boolean?  @map("owns_smartphone")
+  canUseGoogleMaps      Boolean?  @map("can_use_google_maps")
+  canUseSmartphone      Boolean?  @map("can_use_smartphone")
+  englishLevel          String?   @map("english_level") @db.VarChar(100)
+  canRideLongHours      Boolean?  @map("can_ride_long_hours")
+  status                String    @default("DRAFT") @db.VarChar(100)
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  user                 User                       @relation(fields: [userId], references: [id])
+  documents            RiderDocument[]
+  workExperiences      WorkExperience[]
+  riderExperience      RiderExperience?
+  guarantors           Guarantor[]
+  nextOfKin            NextOfKin?
+  criminalDeclaration  CriminalDeclaration?
+  medicalInformation   MedicalInformation?
+  financialInformation FinancialInformation?
+  screeningAnswer      ScreeningAnswer?
+  interviewAssessments InterviewAssessment[]
+  statusHistory        ApplicationStatusHistory[]
+  blacklistRecords     BlacklistRecord[]
+  interviewSchedules   InterviewSchedule[]
+
+  @@map("rider_applicants")
+}
+
+model RiderDocument {
+  id                 String    @id @default(uuid()) @db.Uuid
+  riderId            String    @map("rider_id") @db.Uuid
+  documentType       String    @map("document_type") @db.VarChar(100)
+  fileUrl            String    @map("file_url")
+  fileName           String?   @map("file_name") @db.VarChar(255)
+  verificationStatus String    @default("PENDING") @map("verification_status") @db.VarChar(100)
+  uploadedAt         DateTime  @default(now()) @map("uploaded_at")
+  verifiedAt         DateTime? @map("verified_at")
+  verifiedBy         String?   @map("verified_by") @db.Uuid
+
+  rider    RiderApplicant @relation(fields: [riderId], references: [id])
+  verifier User?          @relation("DocumentVerifier", fields: [verifiedBy], references: [id])
+
+  @@map("rider_documents")
+}
+
+model WorkExperience {
+  id               String    @id @default(uuid()) @db.Uuid
+  riderId          String    @map("rider_id") @db.Uuid
+  companyName      String?   @map("company_name") @db.VarChar(150)
+  companyAddress   String?   @map("company_address")
+  positionHeld     String?   @map("position_held") @db.VarChar(150)
+  startDate        DateTime? @map("start_date") @db.Date
+  endDate          DateTime? @map("end_date") @db.Date
+  reasonForLeaving String?   @map("reason_for_leaving")
+  supervisorName   String?   @map("supervisor_name") @db.VarChar(150)
+  supervisorPhone  String?   @map("supervisor_phone") @db.VarChar(50)
+  supervisorEmail  String?   @map("supervisor_email") @db.VarChar(150)
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  rider RiderApplicant @relation(fields: [riderId], references: [id])
+
+  @@map("work_experiences")
+}
+
+model RiderExperience {
+  id                    String   @id @default(uuid()) @db.Uuid
+  riderId               String   @unique @map("rider_id") @db.Uuid
+  hasDispatchExperience Boolean? @map("has_dispatch_experience")
+  yearsOfExperience     Int?     @map("years_of_experience")
+  logisticsCompany      Boolean? @map("logistics_company")
+  restaurantDelivery    Boolean? @map("restaurant_delivery")
+  ecommerceDelivery     Boolean? @map("ecommerce_delivery")
+  independentDispatch   Boolean? @map("independent_dispatch")
+  rideHailingCompany    Boolean? @map("ride_hailing_company")
+  experienceDescription String?  @map("experience_description")
+  knownAreas            String?  @map("known_areas")
+  createdAt             DateTime @default(now()) @map("created_at")
+
+  rider RiderApplicant @relation(fields: [riderId], references: [id])
+
+  @@map("rider_experiences")
+}
+
+model Guarantor {
+  id                 String   @id @default(uuid()) @db.Uuid
+  riderId            String   @map("rider_id") @db.Uuid
+  fullName           String?  @map("full_name") @db.VarChar(150)
+  occupation         String?  @db.VarChar(150)
+  officeAddress      String?  @map("office_address")
+  residentialAddress String?  @map("residential_address")
+  phoneNumber        String?  @map("phone_number") @db.VarChar(50)
+  email              String?  @db.VarChar(150)
+  relationship       String?  @db.VarChar(100)
+  yearsKnown         String?  @map("years_known") @db.VarChar(50)
+  validIdUrl         String?  @map("valid_id_url")
+  verificationStatus String   @default("PENDING") @map("verification_status") @db.VarChar(100)
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  rider RiderApplicant @relation(fields: [riderId], references: [id])
+
+  @@map("guarantors")
+}
+
+model NextOfKin {
+  id           String   @id @default(uuid()) @db.Uuid
+  riderId      String   @unique @map("rider_id") @db.Uuid
+  fullName     String?  @map("full_name") @db.VarChar(150)
+  relationship String?  @db.VarChar(100)
+  phoneNumber  String?  @map("phone_number") @db.VarChar(50)
+  address      String?
+  occupation   String?  @db.VarChar(150)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  rider RiderApplicant @relation(fields: [riderId], references: [id])
+
+  @@map("next_of_kin")
+}
+
+model CriminalDeclaration {
+  id                    String   @id @default(uuid()) @db.Uuid
+  riderId               String   @unique @map("rider_id") @db.Uuid
+  arrestedBefore        Boolean? @map("arrested_before")
+  arrestExplanation     String?  @map("arrest_explanation")
+  convictedBefore       Boolean? @map("convicted_before")
+  convictionExplanation String?  @map("conviction_explanation")
+  dismissedBefore       Boolean? @map("dismissed_before")
+  dismissalExplanation  String?  @map("dismissal_explanation")
+  courtCase             Boolean? @map("court_case")
+  courtCaseExplanation  String?  @map("court_case_explanation")
+  belongsToViolentGroup Boolean? @map("belongs_to_violent_group")
+  createdAt             DateTime @default(now()) @map("created_at")
+
+  rider RiderApplicant @relation(fields: [riderId], references: [id])
+
+  @@map("criminal_declarations")
+}
+
+model MedicalInformation {
+  id                  String   @id @default(uuid()) @db.Uuid
+  riderId             String   @unique @map("rider_id") @db.Uuid
+  hasMedicalCondition Boolean? @map("has_medical_condition")
+  medicalCondition    String?  @map("medical_condition")
+  hasDisability       Boolean? @map("has_disability")
+  disabilityDetails   String?  @map("disability_details")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  rider RiderApplicant @relation(fields: [riderId], references: [id])
+
+  @@map("medical_information")
+}
+
+model FinancialInformation {
+  id                     String   @id @default(uuid()) @db.Uuid
+  riderId                String   @unique @map("rider_id") @db.Uuid
+  hasBankAccount         Boolean? @map("has_bank_account")
+  bankName               String?  @map("bank_name") @db.VarChar(150)
+  accountNumber          String?  @map("account_number") @db.VarChar(50)
+  canHandleFinance       Boolean? @map("can_handle_finance")
+  handledCustomerPayment Boolean? @map("handled_customer_payment")
+  createdAt              DateTime @default(now()) @map("created_at")
+
+  rider RiderApplicant @relation(fields: [riderId], references: [id])
+
+  @@map("financial_information")
+}
+
+model ScreeningAnswer {
+  id                          String   @id @default(uuid()) @db.Uuid
+  riderId                     String   @unique @map("rider_id") @db.Uuid
+  whyJoinSendpro              String?  @map("why_join_sendpro")
+  uniqueQuality               String?  @map("unique_quality")
+  difficultCustomerHandling   String?  @map("difficult_customer_handling")
+  customerConflict            Boolean? @map("customer_conflict")
+  customerConflictExplanation String?  @map("customer_conflict_explanation")
+  missingItemResponse         String?  @map("missing_item_response")
+  createdAt                   DateTime @default(now()) @map("created_at")
+
+  rider RiderApplicant @relation(fields: [riderId], references: [id])
+
+  @@map("screening_answers")
+}
+
+model InterviewAssessment {
+  id                    String   @id @default(uuid()) @db.Uuid
+  riderId               String   @map("rider_id") @db.Uuid
+  interviewerId         String   @map("interviewer_id") @db.Uuid
+  communicationScore    Int?     @map("communication_score")
+  smartnessScore        Int?     @map("smartness_score")
+  attitudeScore         Int?     @map("attitude_score")
+  areaKnowledgeScore    Int?     @map("area_knowledge_score")
+  honestyScore          Int?     @map("honesty_score")
+  professionalismScore  Int?     @map("professionalism_score")
+  ridingExperienceScore Int?     @map("riding_experience_score")
+  appearanceScore       Int?     @map("appearance_score")
+  totalScore            Int?     @map("total_score")
+  comments              String?
+  recommendation        String?  @db.VarChar(100)
+  assessedAt            DateTime @default(now()) @map("assessed_at")
+
+  rider       RiderApplicant @relation(fields: [riderId], references: [id])
+  interviewer User           @relation("Interviewer", fields: [interviewerId], references: [id])
+
+  @@map("interview_assessments")
+}
+
+model ApplicationStatusHistory {
+  id        String   @id @default(uuid()) @db.Uuid
+  riderId   String   @map("rider_id") @db.Uuid
+  status    String   @db.VarChar(100)
+  note      String?
+  changedBy String?  @map("changed_by") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  rider   RiderApplicant @relation(fields: [riderId], references: [id])
+  changer User?          @relation("StatusChangedBy", fields: [changedBy], references: [id])
+
+  @@map("application_status_history")
+}
+
+model Notification {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  title            String   @db.VarChar(150)
+  message          String
+  notificationType String?  @map("notification_type") @db.VarChar(100)
+  isRead           Boolean  @default(false) @map("is_read")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("notifications")
+}
+
+model BlacklistRecord {
+  id            String   @id @default(uuid()) @db.Uuid
+  riderId       String   @map("rider_id") @db.Uuid
+  reason        String
+  blacklistedBy String   @map("blacklisted_by") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  rider       RiderApplicant @relation(fields: [riderId], references: [id])
+  blacklister User           @relation("BlacklistedBy", fields: [blacklistedBy], references: [id])
+
+  @@map("blacklist_records")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid
+  action     String   @db.VarChar(150)
+  entityName String?  @map("entity_name") @db.VarChar(150)
+  entityId   String?  @map("entity_id") @db.Uuid
+  ipAddress  String?  @map("ip_address") @db.VarChar(100)
+  deviceInfo String?  @map("device_info")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}
+
+model InterviewSchedule {
+  id            String   @id @default(uuid()) @db.Uuid
+  riderId       String   @map("rider_id") @db.Uuid
+  scheduledBy   String   @map("scheduled_by") @db.Uuid
+  interviewDate DateTime @map("interview_date")
+  location      String?  @db.VarChar(150)
+  interviewType String?  @map("interview_type") @db.VarChar(100)
+  status        String   @default("SCHEDULED") @db.VarChar(100)
+  notes         String?
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  rider     RiderApplicant @relation(fields: [riderId], references: [id])
+  scheduler User           @relation("InterviewScheduler", fields: [scheduledBy], references: [id])
+
+  @@map("interview_schedules")
+}
+
+model OtpVerification {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  otpCode   String   @map("otp_code") @db.VarChar(20)
+  otpType   String   @map("otp_type") @db.VarChar(100)
+  expiresAt DateTime @map("expires_at")
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("otp_verifications")
+}
+
+model FileUpload {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  entityType String?  @map("entity_type") @db.VarChar(100)
+  entityId   String?  @map("entity_id") @db.Uuid
+  fileUrl    String   @map("file_url")
+  fileType   String?  @map("file_type") @db.VarChar(100)
+  fileSize   BigInt?  @map("file_size")
+  uploadedAt DateTime @default(now()) @map("uploaded_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("file_uploads")
+}
+
+// // This is your Prisma schema file,
+// // learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// // Get a free hosted Postgres database in seconds: `npx create-db`
+
+// generator client {
+//   provider = "prisma-client-js"
+//   output   = "../generated/prisma"
+// }
+
+// datasource db {
+//   provider = "postgresql"
+// }
+
+// model Role {
+//   id          String   @id @default(uuid())
+//   name        String   @unique
+//   description String?
+//   createdAt   DateTime @default(now())
+
+//   users User[]
+
+//   @@map("roles")
+// }
+
+// model User {
+//   id            String    @id @default(uuid())
+//   fullName      String
+//   email         String    @unique
+//   phoneNumber   String    @unique
+//   passwordHash  String
+//   roleId        String
+//   isActive      Boolean   @default(true)
+//   emailVerified Boolean   @default(false)
+//   phoneVerified Boolean   @default(false)
+//   lastLoginAt   DateTime?
+//   createdAt     DateTime  @default(now())
+//   updatedAt     DateTime  @updatedAt
+
+//   role           Role            @relation(fields: [roleId], references: [id])
+//   riderApplicant RiderApplicant?
+
+//   @@map("users")
+// }
+
+// model RiderApplicant {
+//   id                 String    @id @default(uuid())
+//   userId             String    @unique
+//   surname            String
+//   firstName          String
+//   middleName         String?
+//   gender             String?
+//   dateOfBirth        DateTime?
+//   nationality        String?
+//   stateOfOrigin      String?
+//   lga                String?
+//   residentialAddress String?
+//   landmark           String?
+//   alternativePhone   String?
+//   maritalStatus      String?
+//   numberOfChildren   Int?
+//   nin                String?
+//   bvn                String?
+//   passportPhotoUrl   String?
+//   createdAt          DateTime  @default(now())
+//   updatedAt          DateTime  @updatedAt
+
+//   status           String   @default("PENDING")
+// statusReason     String?
+// reviewedAt       DateTime?
+// approvedAt       DateTime?
+// rejectedAt       DateTime?
+// suspendedAt      DateTime?
+
+// isDeleted        Boolean  @default(false)
+// deletedAt        DateTime?
+
+//   user User @relation(fields: [userId], references: [id])
+
+//   @@map("rider_applicants")
+// }

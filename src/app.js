@@ -38,7 +38,7 @@ app.get("/", (req, res) => {
     <!DOCTYPE html>
     <html>
     <head>
-      <title>SendPro API</title>
+      <title>SendPro API Documentation (Version 1.0)</title>
       <style>
         body {
           margin: 0;

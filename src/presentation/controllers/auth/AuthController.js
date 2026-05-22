@@ -17,16 +17,38 @@ const register = async (req, res, next) => {
   }
 };
 
+// const login = async (req, res, next) => {
+//   try {
+//     const validatedData = loginSchema.parse(req.body);
+//     const result = await loginUser(validatedData);
+
+//     return successResponse(res, "Login successful", result);
+//   } catch (error) {
+//     next(error);
+//   }
+// };
 const login = async (req, res, next) => {
   try {
+
+    console.log("============= LOGIN DEBUG =============");
+    console.log("Request Body:", req.body);
+
     const validatedData = loginSchema.parse(req.body);
+
+    console.log("Validated Data:", validatedData);
+
     const result = await loginUser(validatedData);
 
     return successResponse(res, "Login successful", result);
+
   } catch (error) {
+
+    console.log("LOGIN ERROR:", error);
+
     next(error);
   }
 };
+
 
 const me = async (req, res, next) => {
   try {

@@ -150,7 +150,7 @@ app.use(
   apiReference({
     theme: "purple",
     metaData: {
-      title: "SendPro API",
+      title: "SendPro API Documentation",
     },
     spec: {
       url: "/openapi.json",

@@ -26,6 +26,7 @@ const applyRiderSchema = z.object({
   nin: optionalString,
   bvn: optionalString,
   bloodGroup: optionalString,
+  genotype: optionalString,
   preferredWorkLocation: optionalString,
   smartphoneType: optionalString,
   internetFamiliarity: optionalString,

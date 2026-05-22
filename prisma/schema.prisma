@@ -69,6 +69,7 @@ model RiderApplicant {
   bvn                   String?   @db.VarChar(50)
   passportPhotoUrl      String?   @map("passport_photo_url")
   bloodGroup            String?   @map("blood_group") @db.VarChar(20)
+  genotype              String?   @map("genotype") @db.VarChar(20)
   preferredWorkLocation String?   @map("preferred_work_location") @db.VarChar(150)
   smartphoneType        String?   @map("smartphone_type") @db.VarChar(100)
   internetFamiliarity   String?   @map("internet_familiarity") @db.VarChar(100)

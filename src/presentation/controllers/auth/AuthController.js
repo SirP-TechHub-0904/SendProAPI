@@ -1,5 +1,7 @@
 const registerUser = require("../../../application/use-cases/auth/RegisterUser");
 const loginUser = require("../../../application/use-cases/auth/LoginUser");
+const forgotPasswordUseCase = require("../../../application/use-cases/auth/ForgotPassword");
+const resetPasswordUseCase = require("../../../application/use-cases/auth/ResetPassword");
 const {
   registerSchema,
   loginSchema,
@@ -74,11 +76,40 @@ const logout = async (req, res, next) => {
   }
 };
 
+const forgotPassword = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      throw new Error("Email is required");
+    }
+    const result = await forgotPasswordUseCase({ email });
+    return successResponse(res, result.message);
+  } catch (error) {
+    next(error);
+  }
+};
 
+const resetPassword = async (req, res, next) => {
+  try {
+    const { email, otpCode, newPassword } = req.body;
+    if (!email || !otpCode || !newPassword) {
+      throw new Error("Email, OTP code, and new password are required");
+    }
+    if (newPassword.length < 8) {
+      throw new Error("Password must be at least 8 characters");
+    }
+    const result = await resetPasswordUseCase({ email, otpCode, newPassword });
+    return successResponse(res, result.message);
+  } catch (error) {
+    next(error);
+  }
+};
 
 module.exports = {
   register,
   login,
   me,
   logout,
+  forgotPassword,
+  resetPassword,
 };

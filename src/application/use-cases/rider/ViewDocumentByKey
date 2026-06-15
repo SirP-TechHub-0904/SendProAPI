@@ -1,0 +1,14 @@
+const getPresignedUrl = require("../../../infrastructure/storage/getPresignedUrl");
+
+const viewDocumentByKey = async (fileKey) => {
+  if (!fileKey) {
+    throw new Error("File key is required");
+  }
+
+  return {
+    fileKey,
+    url: await getPresignedUrl(fileKey),
+  };
+};
+
+module.exports = viewDocumentByKey;

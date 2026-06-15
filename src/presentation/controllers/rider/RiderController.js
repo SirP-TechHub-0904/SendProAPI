@@ -48,6 +48,10 @@ const screeningAnswersDeleteByRider = require("../../../application/use-cases/ri
 const passportPhotoUpdateByRider = require("../../../application/use-cases/rider/PassportPhotoUpdateByRider");
 const previewRiderApplication = require("../../../application/use-cases/rider/PreviewRiderApplication");
 
+const getMyInterviewSchedules = require("../../../application/use-cases/rider/GetMyInterviewSchedules");
+const getMyNotifications = require("../../../application/use-cases/rider/GetMyNotifications");
+const markNotificationRead = require("../../../application/use-cases/rider/MarkNotificationRead");
+
 // ADMIN USE CASES
 const getRiderApplicationsByAdmin = require("../../../application/use-cases/rider/admin/GetRiderApplicationsByAdmin");
 const getRiderApplicationByIdByAdmin = require("../../../application/use-cases/rider/admin/GetRiderApplicationByIdByAdmin");
@@ -70,7 +74,7 @@ const statusHistoryGetByAdmin = require("../../../application/use-cases/rider/ad
 
 const getRiderApplicationsTableByAdmin = require("../../../application/use-cases/rider/admin/GetRiderApplicationsTableByAdmin");
 
- 
+ const viewDocumentByKey = require("../../../application/use-cases/rider/ViewDocumentByKey");
 
 
 const {
@@ -191,6 +195,20 @@ const updateDocument = async (req, res, next) => {
     const result = await documentUpdateByRider(req.user.id, req.params.id, req.file, data);
 
     return successResponse(res, "Document updated successfully", result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const viewDocument = async (req, res, next) => {
+  try {
+    const result = await viewDocumentByKey(req.query.fileKey);
+
+    return successResponse(
+      res,
+      "Document URL generated successfully",
+      result
+    );
   } catch (error) {
     next(error);
   }
@@ -758,6 +776,33 @@ const getStatusHistory = async (req, res, next) => {
   }
 };
 
+// RIDER INTERVIEWS & NOTIFICATIONS
+const getMyInterviews = async (req, res, next) => {
+  try {
+    const result = await getMyInterviewSchedules(req.user.id);
+    return successResponse(res, "Interview schedules fetched successfully", result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getNotifications = async (req, res, next) => {
+  try {
+    const result = await getMyNotifications(req.user.id);
+    return successResponse(res, "Notifications fetched successfully", result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const markNotificationAsRead = async (req, res, next) => {
+  try {
+    const result = await markNotificationRead(req.user.id, req.params.id);
+    return successResponse(res, "Notification marked as read successfully", result);
+  } catch (error) {
+    next(error);
+  }
+};
 
 
 
@@ -820,6 +865,9 @@ module.exports = {
   updatePassportPhoto,
   previewApplication,
 
+  getMyInterviews,
+  getNotifications,
+  markNotificationAsRead,
 
   // ADMIN
 getAdminApplications,
@@ -841,4 +889,5 @@ createBlacklist,
 getBlacklist,
 
 getStatusHistory,
+viewDocument,
 };

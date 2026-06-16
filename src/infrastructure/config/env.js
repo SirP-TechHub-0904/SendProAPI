@@ -2,6 +2,7 @@ require("dotenv").config();
 
 const env = {
   port: process.env.PORT || 5000,
+  appUrl: process.env.APP_URL || `http://localhost:${process.env.PORT || 5000}`,
 
   databaseUrl: process.env.DATABASE_URL,
 

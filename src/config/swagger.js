@@ -1,4 +1,5 @@
 const swaggerJsdoc = require("swagger-jsdoc");
+const env = require("../infrastructure/config/env");
 
 const swaggerSpec = swaggerJsdoc({
   definition: {
@@ -10,7 +11,7 @@ const swaggerSpec = swaggerJsdoc({
     },
     servers: [
       {
-        url: "http://localhost:5000",
+        url: env.appUrl,
       },
     ],
     components: {

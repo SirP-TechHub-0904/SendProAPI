@@ -1,4 +1,5 @@
 const prisma = require("../../../../infrastructure/database/prismaClient");
+const getPresignedUrl = require("../../../../infrastructure/storage/getPresignedUrl");
 
 const getRiderApplicationByIdByAdmin = async (riderId) => {
   const rider = await prisma.riderApplicant.findUnique({
@@ -34,7 +35,29 @@ const getRiderApplicationByIdByAdmin = async (riderId) => {
     throw new Error("Rider application not found");
   }
 
-  return rider;
+  // Map presigned URLs for Admin
+  const mappedDocuments = await Promise.all(
+    rider.documents.map(async (doc) => ({
+      ...doc,
+      presignedUrl: doc.fileUrl ? await getPresignedUrl(doc.fileUrl) : null,
+    }))
+  );
+
+  const mappedGuarantors = await Promise.all(
+    rider.guarantors.map(async (g) => ({
+      ...g,
+      validIdPresignedUrl: g.validIdUrl ? await getPresignedUrl(g.validIdUrl) : null,
+    }))
+  );
+
+  const passportPhotoPresignedUrl = rider.passportPhotoUrl ? await getPresignedUrl(rider.passportPhotoUrl) : null;
+
+  return {
+    ...rider,
+    documents: mappedDocuments,
+    guarantors: mappedGuarantors,
+    passportPhotoPresignedUrl,
+  };
 };
 
 module.exports = getRiderApplicationByIdByAdmin;

@@ -13,12 +13,17 @@ const documentUploadByRider = async (userId, file, data) => {
     rider.firstName || "rider"
   );
 
+  const documentName = data.documentType
+    .replaceAll("_", " ")
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+
   return await prisma.riderDocument.create({
     data: {
       riderId: rider.id,
       documentType: data.documentType,
       fileUrl: uploaded.fileKey,
-      fileName: file.originalname,
+      fileName: documentName,
       verificationStatus: "PENDING",
     },
   });

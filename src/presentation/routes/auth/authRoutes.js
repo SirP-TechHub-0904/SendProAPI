@@ -108,4 +108,64 @@ router.get("/me", authMiddleware, AuthController.me);
  */
 router.post("/logout", authMiddleware, AuthController.logout);
 
+/**
+ * @openapi
+ * /api/auth/forgot-password:
+ *   post:
+ *     tags:
+ *       - Authentication
+ *     summary: Request password reset
+ *     description: Sends an OTP to the user's email if it exists
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 example: admin@sendpro.com
+ *     responses:
+ *       200:
+ *         description: OTP sent successfully
+ */
+router.post("/forgot-password", AuthController.forgotPassword);
+
+/**
+ * @openapi
+ * /api/auth/reset-password:
+ *   post:
+ *     tags:
+ *       - Authentication
+ *     summary: Reset password
+ *     description: Resets user's password using the OTP
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - email
+ *               - otpCode
+ *               - newPassword
+ *             properties:
+ *               email:
+ *                 type: string
+ *                 example: admin@sendpro.com
+ *               otpCode:
+ *                 type: string
+ *                 example: "123456"
+ *               newPassword:
+ *                 type: string
+ *                 example: "newpassword123"
+ *     responses:
+ *       200:
+ *         description: Password reset successful
+ */
+router.post("/reset-password", AuthController.resetPassword);
+
 module.exports = router;

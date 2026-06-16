@@ -125,7 +125,7 @@ const updateRiderStatusSchema = z.object({
   status: z.enum([
     "DRAFT",
     "PENDING_REVIEW",
-    "UNDER_VERIFICATION",
+    "UNDER_REVIEW",
     "INTERVIEW_SCHEDULED",
     "APPROVED",
     "REJECTED",

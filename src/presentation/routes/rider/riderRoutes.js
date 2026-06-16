@@ -812,6 +812,69 @@ router.get(
 
 /**
  * @openapi
+ * /api/rider/interview-schedules:
+ *   get:
+ *     tags:
+ *       - Rider
+ *     summary: Get my interview schedules
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Interview schedules fetched successfully
+ */
+router.get(
+  "/interview-schedules",
+  authMiddleware,
+  RiderController.getMyInterviews
+);
+
+/**
+ * @openapi
+ * /api/rider/notifications:
+ *   get:
+ *     tags:
+ *       - Rider
+ *     summary: Get my notifications
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Notifications fetched successfully
+ */
+router.get(
+  "/notifications",
+  authMiddleware,
+  RiderController.getNotifications
+);
+
+/**
+ * @openapi
+ * /api/rider/notifications/{id}/read:
+ *   patch:
+ *     tags:
+ *       - Rider
+ *     summary: Mark notification as read
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Notification marked as read successfully
+ */
+router.patch(
+  "/notifications/:id/read",
+  authMiddleware,
+  RiderController.markNotificationAsRead
+);
+
+/**
+ * @openapi
  * /api/rider/admin/applications:
  *   get:
  *     tags:
@@ -1184,6 +1247,32 @@ router.get(
   authMiddleware,
   roleMiddleware("HR/Admin", "Operations Manager", "Interview Officer"),
   RiderController.getStatusHistory
+);
+
+/**
+ * @openapi
+ * /api/riders/view-document:
+ *   get:
+ *     tags:
+ *       - Rider
+ *     summary: View document
+ *     description: Returns a presigned URL to view a document by its file key
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: query
+ *         name: fileKey
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Document URL generated successfully
+ */
+router.get(
+  "/view-document",
+  authMiddleware,
+  RiderController.viewDocument
 );
 
 module.exports = router;
